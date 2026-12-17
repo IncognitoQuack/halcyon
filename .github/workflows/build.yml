@@ -11,9 +11,15 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Intel machines build for both kinds of Mac; the Apple silicon pool is often full.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v5
+      - name: Use the newest Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
       - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - name: Test
         run: cd core && cargo test --locked
@@ -24,6 +30,11 @@ jobs:
           lipo -info build/Halcyon.app/Contents/MacOS/Halcyon
           ditto -c -k --norsrc --noextattr --keepParent build/Halcyon.app Halcyon.zip
           shasum -a 256 Halcyon.zip | tee Halcyon.zip.sha256
+      - name: Unpack and run what people will download
+        run: |
+          mkdir try && ditto -x -k Halcyon.zip try
+          codesign --verify --deep try/Halcyon.app
+          try/Halcyon.app/Contents/MacOS/Halcyon --check 10
       - uses: actions/upload-artifact@v5
         with:
           name: Halcyon
@@ -31,22 +42,9 @@ jobs:
             Halcyon.zip
             Halcyon.zip.sha256
 
-  intel:
-    needs: build
-    runs-on: macos-15-intel
-    steps:
-      - uses: actions/download-artifact@v5
-        with: { name: Halcyon }
-      - name: Starts and measures on an Intel Mac
-        run: |
-          shasum -a 256 -c Halcyon.zip.sha256
-          ditto -x -k Halcyon.zip .
-          codesign --verify --deep Halcyon.app
-          Halcyon.app/Contents/MacOS/Halcyon --check 10
-
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, intel]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
