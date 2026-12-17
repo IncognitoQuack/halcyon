@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt=""></p>
 <h1 align="center">Halcyon</h1>
-<p align="center">See what is wrong with your Wi-Fi, test a fix, and know whether it really helped.</p>
+<p align="center">See what is wrong with your Wi-Fi, test a fix, and know whether it really helped. (currently only for MacOS)</p>
 
 <p align="center">
   <picture>
@@ -47,9 +47,9 @@ Quit Halcyon from its menu bar icon and drag it from Applications to the Bin. Yo
 
 <p align="center"><img src="docs/images/channels.jpg" width="640" alt="The Channels page: nearby networks drawn by channel, width and signal"></p>
 
-## Light on your Mac
+## Light on your system
 
-Measured on an M5 Pro: about 0.5% of one core with the window open and 0.25% hidden. In eight on/off
+Measured: about 0.5% of one core with the window open and 0.25% hidden. In eight on/off
 rounds it made no measurable difference to ping. A speed test is the exception: it can use up to 480 MB on a fast line.
 
 ## Private
