@@ -13,7 +13,7 @@ jobs:
   build:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - name: Test
         run: cd core && cargo test --locked
@@ -24,7 +24,7 @@ jobs:
           lipo -info build/Halcyon.app/Contents/MacOS/Halcyon
           ditto -c -k --norsrc --noextattr --keepParent build/Halcyon.app Halcyon.zip
           shasum -a 256 Halcyon.zip | tee Halcyon.zip.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Halcyon
           path: |
@@ -35,7 +35,7 @@ jobs:
     needs: build
     runs-on: macos-15-intel
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with: { name: Halcyon }
       - name: Starts and measures on an Intel Mac
         run: |
@@ -51,7 +51,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with: { name: Halcyon }
       - run: gh release create "$TAG" Halcyon.zip Halcyon.zip.sha256 --title "Halcyon ${TAG#v}" --generate-notes
         env:

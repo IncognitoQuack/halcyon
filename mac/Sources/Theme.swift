@@ -428,8 +428,10 @@ struct WaterPlot: NSViewRepresentable {
             guard let f = p.first else { return path }
             path.move(to: f)
             guard p.count > 1 else { return path }
-            let d = (1..<p.count).map { (p[$0].y - p[$0 - 1].y) / max(p[$0].x - p[$0 - 1].x, 0.001) }
-            var m = [d[0]] + (1..<max(d.count, 1)).map { d[$0 - 1] * d[$0] <= 0 ? 0 : (d[$0 - 1] + d[$0]) / 2 } + [d.last!]
+            let d: [CGFloat] = (1..<p.count).map { (p[$0].y - p[$0 - 1].y) / max(p[$0].x - p[$0 - 1].x, 0.001) }
+            var m = [CGFloat](repeating: 0, count: p.count)
+            m[0] = d[0]; m[p.count - 1] = d[d.count - 1]
+            for i in 1..<d.count where d[i - 1] * d[i] > 0 { m[i] = (d[i - 1] + d[i]) / 2 }
             for i in d.indices {
                 if d[i] == 0 { m[i] = 0; m[i + 1] = 0; continue }
                 let a = m[i] / d[i], b = m[i + 1] / d[i], r = a * a + b * b
