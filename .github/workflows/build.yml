@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Test
+        run: cd core && cargo test --locked
+      - name: Build for Apple silicon and Intel
+        run: UNIVERSAL=1 ./build.sh
+      - name: Package
+        run: |
+          lipo -info build/Halcyon.app/Contents/MacOS/Halcyon
+          ditto -c -k --norsrc --noextattr --keepParent build/Halcyon.app Halcyon.zip
+          shasum -a 256 Halcyon.zip | tee Halcyon.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Halcyon
+          path: |
+            Halcyon.zip
+            Halcyon.zip.sha256
+
+  intel:
+    needs: build
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: Halcyon }
+      - name: Starts and measures on an Intel Mac
+        run: |
+          shasum -a 256 -c Halcyon.zip.sha256
+          ditto -x -k Halcyon.zip .
+          codesign --verify --deep Halcyon.app
+          Halcyon.app/Contents/MacOS/Halcyon --check 10
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, intel]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: Halcyon }
+      - run: gh release create "$TAG" Halcyon.zip Halcyon.zip.sha256 --title "Halcyon ${TAG#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}

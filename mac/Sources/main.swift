@@ -1,0 +1,2 @@
+Check.runIfAsked()
+HalcyonApp.main()

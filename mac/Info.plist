@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Halcyon</string>
+<key>CFBundleDisplayName</key><string>Halcyon</string>
+<key>CFBundleIdentifier</key><string>local.halcyon.app</string>
+<key>CFBundleExecutable</key><string>Halcyon</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSLocationUsageDescription</key><string>macOS treats Wi-Fi names as location. Halcyon uses this only to show network names, and never stores where you are.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>macOS treats Wi-Fi names as location. Halcyon uses this only to show network names, and never stores where you are.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Halcyon times your router and lists the devices on your network, to tell Wi-Fi problems from provider problems.</string>
+<key>NSBonjourServices</key><array><string>_airplay._tcp</string><string>_raop._tcp</string><string>_googlecast._tcp</string><string>_ipp._tcp</string><string>_printer._tcp</string><string>_smb._tcp</string><string>_ssh._tcp</string><string>_hap._tcp</string><string>_companion-link._tcp</string></array>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/><key>NSExceptionDomains</key><dict><key>captive.apple.com</key><dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict></dict></dict>
+</dict></plist>
